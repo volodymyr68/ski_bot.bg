@@ -17,17 +17,17 @@ ENV PORT=10000
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        libcurl4-openssl-dev \
         libonig-dev \
-        libxml2-dev \
         supervisor \
         unzip \
-    && docker-php-ext-install -j"$(nproc)" curl lexbor dom mbstring opcache pdo_sqlite xml \
+    && docker-php-ext-install -j"$(nproc)" mbstring \
     && a2enmod rewrite headers \
     && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
     && printf '\n<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n</Directory>\n' >> /etc/apache2/apache2.conf \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+
+RUN php -r '$extensions = ["curl", "dom", "lexbor", "mbstring", "pdo_sqlite", "xml"]; foreach ($extensions as $extension) { if (! extension_loaded($extension)) { fwrite(STDERR, "Required PHP extension is missing: {$extension}\n"); exit(1); } }'
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
