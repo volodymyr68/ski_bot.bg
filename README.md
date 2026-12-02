@@ -56,3 +56,33 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Docker
+
+The Docker image contains PHP 8.6, Apache, Composer dependencies, and the built frontend assets. Docker Compose starts two containers locally:
+
+- `app` serves Laravel on `http://localhost:8000`.
+- `scheduler` runs Laravel's scheduler continuously. It shares the persistent `storage` volume with `app`, so the MadelineProto session survives container restarts.
+
+### Run locally
+
+1. Make sure `.env` exists and has `APP_KEY`, `TELEGRAM_BOT_KEY`, and `TELEGRAM_CHANNEL_ID` set. Generate an application key with `php artisan key:generate` if needed.
+2. Start both containers:
+
+   ```sh
+   docker compose up --build -d
+   ```
+
+3. Check scheduler logs:
+
+   ```sh
+   docker compose logs -f scheduler
+   ```
+
+The weather post is scheduled for 09:00 in `Europe/Sofia`, as configured in `routes/console.php`.
+
+### Deploy to Render
+
+Create a **Web Service**, connect the repository, and select **Docker** as the runtime. Render uses the root `Dockerfile`; its default command starts Apache and Laravel's scheduler under Supervisor. Configure `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `TELEGRAM_BOT_KEY`, and `TELEGRAM_CHANNEL_ID` as Render environment variables.
+
+Attach a persistent disk mounted at `/var/www/html/storage` and keep the service at one instance. This disk preserves the MadelineProto session. Render's free web instances do not provide persistent disks and can spin down, so they cannot reliably run this scheduled bot. A persistent disk requires a paid service plan. See Render's [Docker guide](https://render.com/docs/docker), [persistent disk documentation](https://render.com/docs/disks), and [free instance limitations](https://render.com/docs/free).
