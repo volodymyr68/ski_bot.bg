@@ -22,7 +22,7 @@ RUN apt-get update \
         libxml2-dev \
         supervisor \
         unzip \
-    && docker-php-ext-install -j"$(nproc)" curl dom mbstring opcache pdo_sqlite xml \
+    && docker-php-ext-install -j"$(nproc)" curl lexbor dom mbstring opcache pdo_sqlite xml \
     && a2enmod rewrite headers \
     && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
     && printf '\n<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n</Directory>\n' >> /etc/apache2/apache2.conf \
