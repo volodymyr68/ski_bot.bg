@@ -14,6 +14,9 @@ FROM php:8.6-apache-bookworm
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 ENV PORT=10000
+ENV SESSION_DRIVER=file
+ENV CACHE_STORE=file
+ENV QUEUE_CONNECTION=sync
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -39,6 +42,7 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
         storage/app/private \
         storage/app/public \
         storage/framework/cache/data \
+        storage/framework/cache/locks \
         storage/framework/sessions \
         storage/framework/views \
         storage/framework/testing \

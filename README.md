@@ -83,6 +83,6 @@ The weather post is scheduled for 09:00 in `Europe/Sofia`, as configured in `rou
 
 ### Deploy to Render
 
-Create a **Web Service**, connect the repository, and select **Docker** as the runtime. Render uses the root `Dockerfile`; its default command starts Apache and Laravel's scheduler under Supervisor. Configure `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `TELEGRAM_BOT_KEY`, and `TELEGRAM_CHANNEL_ID` as Render environment variables.
+Create a **Web Service**, connect the repository, and select **Docker** as the runtime. Render uses the root `Dockerfile`; its default command starts Apache and Laravel's scheduler under Supervisor. Configure `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_DRIVER=file`, `CACHE_STORE=file`, `QUEUE_CONNECTION=sync`, `TELEGRAM_BOT_KEY`, and `TELEGRAM_CHANNEL_ID` as Render environment variables. The bot does not need a database for sessions, cache, or queues.
 
 Attach a persistent disk mounted at `/var/www/html/storage` and keep the service at one instance. This disk preserves the MadelineProto session. Render's free web instances do not provide persistent disks and can spin down, so they cannot reliably run this scheduled bot. A persistent disk requires a paid service plan. See Render's [Docker guide](https://render.com/docs/docker), [persistent disk documentation](https://render.com/docs/disks), and [free instance limitations](https://render.com/docs/free).
